@@ -1,0 +1,23 @@
+[project]
+name = "examen-final"
+version = "0.1.0"
+description = "Entorno de examen final de Ingeniería de Datos con Antigravity"
+readme = "README.md"
+authors = [
+    { name = "sfgg19", email = "sfgg3379@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "beautifulsoup4",
+    "jmespath",
+    "polars",
+    "requests",
+    "scikit-learn",
+]
+
+[project.scripts]
+examen-final = "examen_final:main"
+
+[build-system]
+requires = ["uv_build>=0.12.17,<0.13.0"]
+build-backend = "uv_build"
