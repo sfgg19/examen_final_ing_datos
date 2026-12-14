@@ -14,8 +14,8 @@ un archivo CSV.
 - Obtener la region geografica a partir del texto de ubicacion (lo que viene
   despues de la ultima coma; si no tiene coma, dejar el texto limpio).
 - Descartar registros que tengan ubicacion o magnitud vacia.
-- Clasificar cada sismo por severidad: Light si es menor a 4.0, Moderate
-  entre 4.0 y menor a 5.0, Strong si es mayor o igual a 5.0.
+- Clasificar cada sismo por severidad: Leve si es menor a 4.0, Moderado
+  entre 4.0 y menor a 5.0, Fuerte si es mayor o igual a 5.0.
 - Agrupar por region calculando cantidad total de eventos, magnitud maxima,
   magnitud promedio redondeada a 2 decimales y cantidad de sismos fuertes.
 - Ordenar de mayor a menor por magnitud maxima y luego por cantidad de eventos.
@@ -39,25 +39,25 @@ Campos relevantes:
 4. Salida esperada
 
 Archivo:
-data/processed/earthquakes_summary.csv
+data/processed/resumen_sismos.csv
 
 Columnas:
 - region (texto)
-- event_count (entero)
-- max_magnitude (decimal)
-- avg_magnitude (decimal, redondeado a 2 decimales)
-- strong_count (entero)
+- cantidad_eventos (entero)
+- magnitud_maxima (decimal)
+- magnitud_promedio (decimal, redondeado a 2 decimales)
+- cantidad_fuertes (entero)
 
 Orden y reglas:
-Ordenado por max_magnitude descendente y luego por event_count descendente,
-sin valores nulos.
+Ordenado por magnitud_maxima descendente y luego por cantidad_eventos
+descendente, sin valores nulos.
 
 
 5. Plan de implementacion
 
-1. fetch_earthquakes(url: str) -> dict
-2. extract_events(raw_data: dict) -> list[dict]
-3. extract_region(place: str) -> str
-4. build_summary(events: list[dict]) -> pl.DataFrame
-5. save_to_csv(df: pl.DataFrame, output_path: Path) -> None
+1. obtener_sismos(url: str) -> dict
+2. extraer_eventos(datos_crudos: dict) -> list[dict]
+3. extraer_region(ubicacion: str) -> str
+4. construir_resumen(eventos: list[dict]) -> pl.DataFrame
+5. guardar_csv(df: pl.DataFrame, ruta_salida: Path) -> None
 6. main() -> None

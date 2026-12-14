@@ -6,92 +6,99 @@ import requests
 
 
 URL = "https://mrocabado.github.io/web/auto_mpg.html"
-OUTPUT_PATH = Path("data/processed/cars_by_region.csv")
+RUTA_SALIDA = Path("data/processed/autos_por_region.csv")
 
 
-def fetch_html(url: str) -> str:
-    response = requests.get(url, timeout=15)
-    response.raise_for_status()
-    return response.text
+def obtener_html(url: str) -> str:
+    respuesta = requests.get(url, timeout=15)
+    respuesta.raise_for_status()
+    return respuesta.text
 
 
-def parse_html(html: str) -> BeautifulSoup:
+def parsear_html(html: str) -> BeautifulSoup:
     return BeautifulSoup(html, "html.parser")
 
 
-def extract_cars(soup: BeautifulSoup) -> list[dict]:
-    cars: list[dict] = []
-    car_blocks = soup.find_all("div", class_="car_block")
+def extraer_autos(sopa: BeautifulSoup) -> list[dict]:
+    autos: list[dict] = []
+    bloques_auto = sopa.find_all("div", class_="car_block")
 
-    for block in car_blocks:
-        name_tag = block.find("span", class_="car_name")
-        mpg_tag = block.find("span", class_="mpg")
-        from_tag = block.find("span", class_="from")
+    for bloque in bloques_auto:
+        etiqueta_nombre = bloque.find("span", class_="car_name")
+        etiqueta_mpg = bloque.find("span", class_="mpg")
+        etiqueta_origen = bloque.find("span", class_="from")
 
-        if name_tag is None or mpg_tag is None or from_tag is None:
+        if (
+            etiqueta_nombre is None
+            or etiqueta_mpg is None
+            or etiqueta_origen is None
+        ):
             continue
 
-        name = name_tag.get_text(strip=True)
-        mpg_raw = mpg_tag.get_text(strip=True).split(" ")[0]
-        from_parts = from_tag.get_text(strip=True).strip("()").split(", ")
+        nombre = etiqueta_nombre.get_text(strip=True)
+        mpg_texto = etiqueta_mpg.get_text(strip=True).split(" ")[0]
+        partes_origen = (
+            etiqueta_origen.get_text(strip=True).strip("()").split(", ")
+        )
 
-        if len(from_parts) != 2:
+        if len(partes_origen) != 2:
             continue
 
-        year_raw, region = from_parts[0].strip(), from_parts[1].strip()
+        anio_texto = partes_origen[0].strip()
+        region = partes_origen[1].strip()
 
-        cars.append(
+        autos.append(
             {
-                "name": name,
-                "mpg": mpg_raw,
-                "year": year_raw,
+                "nombre": nombre,
+                "mpg": mpg_texto,
+                "anio": anio_texto,
                 "region": region,
             }
         )
 
-    return cars
+    return autos
 
 
-def build_summary(cars: list[dict]) -> pl.DataFrame:
-    df = pl.DataFrame(cars)
+def construir_resumen(autos: list[dict]) -> pl.DataFrame:
+    df = pl.DataFrame(autos)
 
-    cleaned = (
+    limpios = (
         df.with_columns(
             pl.col("mpg").cast(pl.Float64, strict=False),
-            pl.col("year").cast(pl.Int64, strict=False),
+            pl.col("anio").cast(pl.Int64, strict=False),
         )
-        .drop_nulls(["name", "mpg", "year", "region"])
+        .drop_nulls(["nombre", "mpg", "anio", "region"])
     )
 
-    summary = (
-        cleaned.group_by("region")
+    resumen = (
+        limpios.group_by("region")
         .agg(
-            pl.len().alias("model_count"),
-            pl.col("mpg").mean().round(2).alias("avg_mpg"),
-            pl.col("name")
+            pl.len().alias("cantidad_modelos"),
+            pl.col("mpg").mean().round(2).alias("mpg_promedio"),
+            pl.col("nombre")
             .sort_by("mpg", descending=True)
             .first()
-            .alias("top_model"),
+            .alias("mejor_modelo"),
         )
-        .sort("avg_mpg", descending=True)
+        .sort("mpg_promedio", descending=True)
     )
 
-    return summary
+    return resumen
 
 
-def save_to_csv(df: pl.DataFrame, output_path: Path) -> None:
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    df.write_csv(output_path)
+def guardar_csv(df: pl.DataFrame, ruta_salida: Path) -> None:
+    ruta_salida.parent.mkdir(parents=True, exist_ok=True)
+    df.write_csv(ruta_salida)
 
 
 def main() -> None:
-    html = fetch_html(URL)
-    soup = parse_html(html)
-    cars = extract_cars(soup)
-    summary = build_summary(cars)
-    save_to_csv(summary, OUTPUT_PATH)
-    print(summary)
-    print(f"\nSaved {summary.height} rows to {OUTPUT_PATH}")
+    html = obtener_html(URL)
+    sopa = parsear_html(html)
+    autos = extraer_autos(sopa)
+    resumen = construir_resumen(autos)
+    guardar_csv(resumen, RUTA_SALIDA)
+    print(resumen)
+    print(f"\nGuardadas {resumen.height} filas en {RUTA_SALIDA}")
 
 
 if __name__ == "__main__":

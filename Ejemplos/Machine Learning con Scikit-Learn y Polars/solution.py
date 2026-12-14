@@ -11,123 +11,136 @@ from sklearn.model_selection import (
 from sklearn.tree import DecisionTreeClassifier
 
 
-RANDOM_STATE = 42
-TEST_SIZE = 0.2
-CV_FOLDS = 5
+SEMILLA_ALEATORIA = 42
+PROPORCION_PRUEBA = 0.2
+PARTICIONES_CV = 5
+NOMBRES_CARACTERISTICAS = [
+    "largo_sepalo",
+    "ancho_sepalo",
+    "largo_petalo",
+    "ancho_petalo",
+]
 
 
-def load_dataset() -> pl.DataFrame:
+def cargar_datos() -> pl.DataFrame:
     iris = load_iris()
-    data = {
-        name: iris.data[:, idx]
-        for idx, name in enumerate(iris.feature_names)
+    datos = {
+        nombre: iris.data[:, indice]
+        for indice, nombre in enumerate(NOMBRES_CARACTERISTICAS)
     }
-    data["target"] = iris.target
-    return pl.DataFrame(data).drop_nulls()
+    datos["objetivo"] = iris.target
+    return pl.DataFrame(datos).drop_nulls()
 
 
-def split_data(df: pl.DataFrame) -> tuple:
-    X = df.drop("target").to_numpy()
-    y = df.get_column("target").to_numpy()
+def dividir_datos(df: pl.DataFrame) -> tuple:
+    caracteristicas = df.drop("objetivo").to_numpy()
+    objetivo = df.get_column("objetivo").to_numpy()
     return train_test_split(
-        X,
-        y,
-        test_size=TEST_SIZE,
-        random_state=RANDOM_STATE,
+        caracteristicas,
+        objetivo,
+        test_size=PROPORCION_PRUEBA,
+        random_state=SEMILLA_ALEATORIA,
     )
 
 
-def evaluate_baseline(X_train: np.ndarray, y_train: np.ndarray) -> dict:
-    model = DecisionTreeClassifier(random_state=RANDOM_STATE)
-    scores = cross_val_score(
-        model,
-        X_train,
-        y_train,
+def evaluar_linea_base(
+    x_entrenamiento: np.ndarray,
+    y_entrenamiento: np.ndarray,
+) -> dict:
+    modelo = DecisionTreeClassifier(random_state=SEMILLA_ALEATORIA)
+    puntajes = cross_val_score(
+        modelo,
+        x_entrenamiento,
+        y_entrenamiento,
         scoring="accuracy",
-        cv=CV_FOLDS,
+        cv=PARTICIONES_CV,
     )
-    cv_results = cross_validate(
-        model,
-        X_train,
-        y_train,
+    resultados_cv = cross_validate(
+        modelo,
+        x_entrenamiento,
+        y_entrenamiento,
         scoring="accuracy",
-        cv=CV_FOLDS,
+        cv=PARTICIONES_CV,
         return_train_score=True,
     )
     return {
-        "cv_scores": scores,
-        "mean_accuracy": float(scores.mean()),
-        "std_accuracy": float(scores.std()),
-        "train_mean": float(cv_results["train_score"].mean()),
-        "val_mean": float(cv_results["test_score"].mean()),
+        "puntajes_cv": puntajes,
+        "exactitud_media": float(puntajes.mean()),
+        "desviacion_estandar": float(puntajes.std()),
+        "promedio_entrenamiento": float(resultados_cv["train_score"].mean()),
+        "promedio_validacion": float(resultados_cv["test_score"].mean()),
     }
 
 
-def tune_model(
-    X_train: np.ndarray,
-    y_train: np.ndarray,
+def optimizar_modelo(
+    x_entrenamiento: np.ndarray,
+    y_entrenamiento: np.ndarray,
 ) -> DecisionTreeClassifier:
-    param_grid = {
+    rejilla_parametros = {
         "criterion": ["gini", "entropy"],
         "max_depth": [2, 3, 4, 5, None],
         "min_samples_split": [2, 4, 6, 8],
         "min_samples_leaf": [1, 2, 3],
     }
 
-    grid_search = GridSearchCV(
-        estimator=DecisionTreeClassifier(random_state=RANDOM_STATE),
-        param_grid=param_grid,
-        cv=CV_FOLDS,
+    busqueda_rejilla = GridSearchCV(
+        estimator=DecisionTreeClassifier(random_state=SEMILLA_ALEATORIA),
+        param_grid=rejilla_parametros,
+        cv=PARTICIONES_CV,
         scoring="accuracy",
     )
-    grid_search.fit(X_train, y_train)
+    busqueda_rejilla.fit(x_entrenamiento, y_entrenamiento)
 
-    print("Best parameters:", grid_search.best_params_)
-    print(f"Best CV score: {grid_search.best_score_:.4f}")
-    return grid_search.best_estimator_
+    print("Mejores parametros:", busqueda_rejilla.best_params_)
+    print(f"Mejor puntaje CV: {busqueda_rejilla.best_score_:.4f}")
+    return busqueda_rejilla.best_estimator_
 
 
-def evaluate_model(
-    model: DecisionTreeClassifier,
-    X_test: np.ndarray,
-    y_test: np.ndarray,
+def evaluar_modelo(
+    modelo: DecisionTreeClassifier,
+    x_prueba: np.ndarray,
+    y_prueba: np.ndarray,
 ) -> dict:
-    y_pred = model.predict(X_test)
+    y_predicho = modelo.predict(x_prueba)
     return {
-        "test_accuracy": float(accuracy_score(y_test, y_pred)),
-        "confusion_matrix": confusion_matrix(y_test, y_pred),
-        "predictions_df": pl.DataFrame(
-            {"actual": y_test, "predicted": y_pred}
+        "exactitud_prueba": float(accuracy_score(y_prueba, y_predicho)),
+        "matriz_confusion": confusion_matrix(y_prueba, y_predicho),
+        "tabla_predicciones": pl.DataFrame(
+            {"real": y_prueba, "predicho": y_predicho}
         ),
     }
 
 
 def main() -> None:
-    df = load_dataset()
-    print("Dataset shape:", df.shape)
+    df = cargar_datos()
+    print("Dimensiones del DataFrame:", df.shape)
     print(
-        df.select(pl.col("target").value_counts(sort=True)).unnest("target")
+        df.select(pl.col("objetivo").value_counts(sort=True)).unnest(
+            "objetivo"
+        )
     )
 
-    X_train, X_test, y_train, y_test = split_data(df)
+    x_entrenamiento, x_prueba, y_entrenamiento, y_prueba = dividir_datos(df)
 
-    baseline = evaluate_baseline(X_train, y_train)
-    print("\n--- Baseline (5-Fold CV) ---")
-    print("CV accuracies:", baseline["cv_scores"])
-    print(f"Mean accuracy: {baseline['mean_accuracy']:.4f}")
-    print(f"Std accuracy:  {baseline['std_accuracy']:.4f}")
+    linea_base = evaluar_linea_base(x_entrenamiento, y_entrenamiento)
+    print("\n--- Linea Base (Validacion Cruzada 5-Fold) ---")
+    print("Puntajes CV:", linea_base["puntajes_cv"])
+    print(f"Exactitud media:     {linea_base['exactitud_media']:.4f}")
+    print(f"Desviacion estandar: {linea_base['desviacion_estandar']:.4f}")
     print(
-        f"Train vs Val:  {baseline['train_mean']:.4f} vs {baseline['val_mean']:.4f}"
+        f"Entrenamiento vs Validacion: "
+        f"{linea_base['promedio_entrenamiento']:.4f} vs "
+        f"{linea_base['promedio_validacion']:.4f}"
     )
 
-    print("\n--- Hyperparameter Tuning (GridSearchCV) ---")
-    best_model = tune_model(X_train, y_train)
+    print("\n--- Optimizacion de Hiperparametros (GridSearchCV) ---")
+    mejor_modelo = optimizar_modelo(x_entrenamiento, y_entrenamiento)
 
-    results = evaluate_model(best_model, X_test, y_test)
-    print("\n--- Final Test Evaluation ---")
-    print(f"Test Accuracy: {results['test_accuracy']:.4f}")
-    print("Confusion Matrix:")
-    print(results["confusion_matrix"])
+    resultados = evaluar_modelo(mejor_modelo, x_prueba, y_prueba)
+    print("\n--- Evaluacion Final en Prueba ---")
+    print(f"Exactitud en prueba: {resultados['exactitud_prueba']:.4f}")
+    print("Matriz de confusion:")
+    print(resultados["matriz_confusion"])
 
 
 if __name__ == "__main__":

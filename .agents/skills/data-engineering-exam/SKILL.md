@@ -63,7 +63,9 @@ Follow the top-down design in `PLAN.md` (Section 5). If no function signatures a
 ```
 
 Rules:
-- Use Type Hints on every function signature.
+- Use simple, easy-to-defend Type Hints on every function signature (`str`, `dict`, `list[dict]`, `tuple`, `pl.DataFrame`, `Path`, `None`; avoid complex nested unions).
+- Write all identifiers (variables, constants, functions, methods, classes) in **Spanish** (keep `main()` as entry point).
+- **Omit docstrings (`"""..."""`)** in the code; explain internal function logic in the **Guía Rápida**.
 - Give each function a single clear responsibility.
 - Avoid unnecessary classes, design patterns, factory layers, or abstractions.
 
@@ -97,14 +99,14 @@ Never claim code works without running it in the terminal and inspecting the act
    - No out-of-syllabus libraries or unrequested behavior were added.
 4. If an error occurs, diagnose the root cause from real output, fix it, and re-run until verified.
 
-## 8. Explanation and Oral Defense
+## 8. Guía Rápida y Defensa Oral
 
-After validation passes, always conclude with a brief, structured **Guía de Defensa Oral** covering:
+After validation passes, always conclude with a brief, structured **Guía Rápida** (in Spanish) covering:
 
-1. **General flow**: how data moves from input to output.
-2. **Function-by-function summary**: what each function takes, returns, and why it exists.
-3. **Key library calls**: why `bs4` / `jmespath` / `polars` / `sklearn` methods were chosen and how non-obvious expressions (e.g., regex, CSS selectors, Polars expressions, JMESPath filters) work.
-4. **Edge cases & limitations**: how nulls, missing elements, or data-type conversions were handled.
+1. **Flujo general**: how data moves from input to output.
+2. **Qué hace internamente cada función**: step-by-step internal explanation of every function (replacing code docstrings).
+3. **Librerías y expresiones clave**: why `bs4` / `jmespath` / `polars` / `sklearn` methods were chosen and how regex, CSS selectors, Polars expressions, or JMESPath filters work.
+4. **Casos borde y supuestos**: how nulls, missing elements, or data-type conversions were handled.
 
 ## 9. Time Optimization (15-Minute Budget)
 

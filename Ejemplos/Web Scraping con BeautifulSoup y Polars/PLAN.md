@@ -37,23 +37,23 @@ Campos relevantes:
 4. Salida esperada
 
 Archivo:
-data/processed/cars_by_region.csv
+data/processed/autos_por_region.csv
 
 Columnas:
 - region (texto)
-- model_count (entero)
-- avg_mpg (decimal, redondeado a 2 decimales)
-- top_model (texto)
+- cantidad_modelos (entero)
+- mpg_promedio (decimal, redondeado a 2 decimales)
+- mejor_modelo (texto)
 
 Orden y reglas:
-Ordenado por avg_mpg descendente, sin valores nulos en region ni rendimiento.
+Ordenado por mpg_promedio descendente, sin valores nulos en region ni rendimiento.
 
 
 5. Plan de implementacion
 
-1. fetch_html(url: str) -> str
-2. parse_html(html: str) -> BeautifulSoup
-3. extract_cars(soup: BeautifulSoup) -> list[dict]
-4. build_summary(cars: list[dict]) -> pl.DataFrame
-5. save_to_csv(df: pl.DataFrame, output_path: Path) -> None
+1. obtener_html(url: str) -> str
+2. parsear_html(html: str) -> BeautifulSoup
+3. extraer_autos(sopa: BeautifulSoup) -> list[dict]
+4. construir_resumen(autos: list[dict]) -> pl.DataFrame
+5. guardar_csv(df: pl.DataFrame, ruta_salida: Path) -> None
 6. main() -> None

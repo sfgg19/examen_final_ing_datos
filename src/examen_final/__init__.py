@@ -1,6 +1,5 @@
 def main() -> None:
-    """Entry point for the exam solution."""
-    print("Examen Final ready.")
+    print("Examen Final listo.")
 
 
 if __name__ == "__main__":

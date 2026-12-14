@@ -41,7 +41,7 @@ Campos relevantes:
 4. Salida esperada
 
 Reporte impreso por consola con:
-- Esquema del DataFrame y conteo de muestras por clase
+- Dimensiones del DataFrame y conteo de muestras por clase
 - Exactitud media y desviacion estandar de la linea base en validacion cruzada
 - Comparacion de puntaje en entrenamiento vs validacion para revisar sobreajuste
 - Mejores parametros encontrados y mejor puntaje de validacion cruzada
@@ -51,9 +51,9 @@ Reporte impreso por consola con:
 
 5. Plan de implementacion
 
-1. load_dataset() -> pl.DataFrame
-2. split_data(df: pl.DataFrame) -> tuple
-3. evaluate_baseline(X_train: np.ndarray, y_train: np.ndarray) -> dict
-4. tune_model(X_train: np.ndarray, y_train: np.ndarray) -> DecisionTreeClassifier
-5. evaluate_model(model: DecisionTreeClassifier, X_test: np.ndarray, y_test: np.ndarray) -> dict
+1. cargar_datos() -> pl.DataFrame
+2. dividir_datos(df: pl.DataFrame) -> tuple
+3. evaluar_linea_base(x_entrenamiento: np.ndarray, y_entrenamiento: np.ndarray) -> dict
+4. optimizar_modelo(x_entrenamiento: np.ndarray, y_entrenamiento: np.ndarray) -> DecisionTreeClassifier
+5. evaluar_modelo(modelo: DecisionTreeClassifier, x_prueba: np.ndarray, y_prueba: np.ndarray) -> dict
 6. main() -> None

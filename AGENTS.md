@@ -74,8 +74,9 @@ Follow this sequence strictly to fit within the 15-minute limit:
 
 ### Phase 3 — Implement Cleanly (3–9 min)
 1. Implement in `src/examen_final/__init__.py` (or the target file specified in `PLAN.md`).
-2. Follow `PLAN.md` constraints (e.g., code in English unless specified otherwise, exact column names/types, sorting order).
-3. Handle real edge cases cleanly: missing HTML tags/attributes (`if el is not None`), null values, numeric string cleaning before casting, and creating parent directories (`output_path.parent.mkdir(parents=True, exist_ok=True)`).
+2. Write **all identifiers** (variable names, constants, function/method names, class names, and derived column names) in **Spanish** unless the exam prompt explicitly specifies otherwise.
+3. **Omit docstrings (`"""..."""`)** from modules, classes, and functions — keep the code clean and concise, and put the detailed internal explanation of each function in the **Guía Rápida** at the end.
+4. Handle real edge cases cleanly: missing HTML tags/attributes (`if el is not None`), null values, numeric string cleaning before casting, and creating parent directories (`ruta_salida.parent.mkdir(parents=True, exist_ok=True)`).
 
 ### Phase 4 — Execute & Validate with Real Evidence (9–12 min)
 1. Execute the code in the terminal (`uv run examen-final` or `uv run python ...` / `python ...`).
@@ -87,10 +88,10 @@ Follow this sequence strictly to fit within the 15-minute limit:
 3. If an error occurs, diagnose the real cause, fix it, and re-run.
 4. **Never claim code works, tests pass, or files were generated without observing actual command output.**
 
-### Phase 5 — Oral Defense Preparation (12–15 min)
-Always end your final response with a concise **Guía de Defensa Oral** (in Spanish) so the student can immediately explain and defend the work to the professor:
+### Phase 5 — Guía Rápida y Defensa Oral (12–15 min)
+Always end your final response with a concise **Guía Rápida (Defensa Oral)** in Spanish so the student can immediately explain and defend every line to the professor:
 - **Flujo general:** entrada → procesamiento → salida.
-- **Mapa de funciones:** qué recibe, qué devuelve y qué hace cada función.
+- **Explicación interna de cada función:** en lugar de usar docstrings en el código, explica claramente qué hace **internamente** cada función paso a paso (qué recibe, qué transforma por dentro y qué devuelve).
 - **Por qué cada librería/expresión:** justificación clara de selectores CSS/bs4, expresiones JMESPath, expresiones Polars, regex o parámetros de ML.
 - **Casos borde manejados:** nulos, conversiones de tipo, ordenamiento o elementos faltantes.
 
@@ -98,8 +99,10 @@ Always end your final response with a concise **Guía de Defensa Oral** (in Span
 
 ## 5. Code Quality & Software Design Standards
 
+- **Identifiers in Spanish**: name all variables, constants, functions, methods, classes, and created DataFrame columns in clear Spanish (keep `main()` as the CLI entry point).
+- **No docstrings**: do NOT add `"""..."""` docstrings to functions, classes, or files; explain each function's internal behavior in the **Guía Rápida** instead.
 - **Top-down functional structure**: break logic into small, cohesive, single-purpose functions plus `main() -> None` and `if __name__ == "__main__": main()`.
-- **Type Hints**: include parameter and return type annotations on every function (`str`, `Path`, `list[dict[str, str | float]]`, `pl.DataFrame`, `float | None`, `None`).
+- **Simple Type Hints**: include clean, easy-to-defend type annotations on every function (`str`, `int`, `float`, `Path`, `dict`, `list[dict]`, `tuple`, `pl.DataFrame`, `np.ndarray`, `BeautifulSoup`, `None`). Avoid complex nested union types like `list[dict[str, str | float]]`.
 - **Readability over cleverness**: prefer clear, familiar Python and Polars expressions that a student can explain line by line.
 - **No duplication**: extract a small helper if logic repeats.
 - **Focused scope**: do not create extra documentation files, diagrams, or scaffolding unless requested.
